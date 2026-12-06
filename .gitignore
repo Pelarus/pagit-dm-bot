@@ -1,0 +1,11 @@
+# Beyaz liste: depo herkese açık. Yalnız DM botunun dosyaları girer.
+# İstatistikler, marka dosyaları, videolar ve motor/.ig_token ASLA girmez.
+/*
+!/.gitignore
+!/README.md
+!/.github/
+!/motor/
+/motor/*
+!/motor/ig_api.py
+!/motor/dm_bot.py
+!/otomasyon/

@@ -1,0 +1,26 @@
+name: dm-bot
+# @pagit2023 yorum -> DM botu. Her 5 dakikada tetiklenir, her çalıştırmada ~4 dk boyunca dakikada bir yorumlara bakar.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: dm-bot
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Yorumlari isle
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: '17841457719480888'
+          PYTHONIOENCODING: utf-8
+        run: python motor/dm_bot.py calistir --dongu 4 --aralik 55 --sinir 60

@@ -1,0 +1,64 @@
+{
+  "mod": "dm",
+  "bekleme_sn": 2,
+  "_not": "mod: 'dm' = önce DM, sonra herkese açık cevap. 'yedek' = DM yok, yalnız profil bağlantısını gösteren cevap. Yeni video için kampanyalar listesine bir öğe ekleyin. medya_id boşsa baslik_icerir ile açıklamada aranır.",
+  "kampanyalar": [
+    {
+      "ad": "B4 · 2209 ikinci uzatma",
+      "medya_id": "",
+      "baslik_icerir": "ikinci kez uzatıldı",
+      "bitis": "2026-11-27",
+      "anahtar_kelimeler": ["komut"],
+      "dm_metni": "Merhaba! 👋 TÜBİTAK 2209-A ve 2209-B için bölüm bölüm komut rehberimiz burada: [BAĞLANTI]\nYeni son gün 23 Kasım Pazartesi 17.30. Danışman onayını da bu saate kadar tamamlamayı unutmayın.\nKullanmadan önce iki hatırlatma: 1) [ATIF GEREKLİ] yazan yerleri kendi bulduğunuz ve okuduğunuz kaynaklarla doldurun. 2) Çıkan metni danışmanınızla birlikte gözden geçirin.\nBaşarılar, süreç boyunca yanınızdayız 💙 PAGİT",
+      "dm_sonrasi_cevaplar": [
+        "Rehberi DM'den gönderdik 📩 Başarılar!",
+        "DM kutunuza bakın, rehber orada 📩",
+        "Gönderdik 📩 Yeni son gün 23 Kasım 17.30, unutmayın.",
+        "Rehber DM'de sizi bekliyor 📩 Kolay gelsin!",
+        "DM'den ilettik 📩 Danışman onayını son güne bırakmayın."
+      ],
+      "yedek_cevaplar": [
+        "Rehberin bağlantısı profilimizde 🔗 Başarılar!",
+        "Rehbere profilimizdeki bağlantıdan ulaşabilirsiniz 🔗",
+        "Bağlantı profilimizde 🔗 Yeni son gün 23 Kasım 17.30."
+      ]
+    },
+    {
+      "ad": "B3 · 2209 süre uzatıldı",
+      "medya_id": "",
+      "baslik_icerir": "başvuru süresi uzatıldı",
+      "bitis": "2026-11-18",
+      "anahtar_kelimeler": ["komut"],
+      "dm_metni": "Merhaba! 👋 TÜBİTAK 2209-A ve 2209-B için bölüm bölüm komut rehberimiz burada: [BAĞLANTI]\nYeni son gün 18 Kasım Çarşamba 17.30. Danışman onayını da bu saate kadar tamamlamayı unutmayın.\nKullanmadan önce iki hatırlatma: 1) [ATIF GEREKLİ] yazan yerleri kendi bulduğunuz ve okuduğunuz kaynaklarla doldurun. 2) Çıkan metni danışmanınızla birlikte gözden geçirin.\nBaşarılar, süreç boyunca yanınızdayız 💙 PAGİT",
+      "dm_sonrasi_cevaplar": [
+        "Rehberi DM'den gönderdik 📩 Başarılar!",
+        "DM kutunuza bakın, rehber orada 📩",
+        "Gönderdik 📩 Yeni son gün 18 Kasım 17.30, unutmayın.",
+        "Rehber DM'de sizi bekliyor 📩 Kolay gelsin!",
+        "DM'den ilettik 📩 Danışman onayını son güne bırakmayın."
+      ],
+      "yedek_cevaplar": [
+        "Rehberin bağlantısı profilimizde 🔗 Başarılar!",
+        "Rehbere profilimizdeki bağlantıdan ulaşabilirsiniz 🔗",
+        "Bağlantı profilimizde 🔗 Yeni son gün 18 Kasım 17.30."
+      ]
+    },
+    {
+      "ad": "B2 · 2209 + yapay zekâ",
+      "medya_id": "18084315266360037",
+      "bitis": "2026-11-15",
+      "anahtar_kelimeler": ["komut"],
+      "dm_metni": "Merhaba! 👋 Yorumunuz için teşekkürler, rehberi geç gönderdiğimiz için kusura bakmayın. TÜBİTAK 2209-A ve 2209-B için bölüm bölüm komut rehberimiz burada: [BAĞLANTI]\nİyi haber: başvuru süresi uzatıldı, yeni son gün 18 Kasım Çarşamba 17.30.\nKullanmadan önce iki hatırlatma: 1) [ATIF GEREKLİ] yazan yerleri kendi bulduğunuz ve okuduğunuz kaynaklarla doldurun. 2) Çıkan metni danışmanınızla birlikte gözden geçirin.\nBaşarılar, süreç boyunca yanınızdayız 💙 PAGİT",
+      "dm_sonrasi_cevaplar": [
+        "Rehberi DM'den gönderdik 📩 Süre de 18 Kasım'a uzadı!",
+        "DM kutunuza bakın, rehber orada 📩",
+        "Gönderdik 📩 Başarılar!",
+        "DM'den ilettik 📩 Kolay gelsin!"
+      ],
+      "yedek_cevaplar": [
+        "Rehberin bağlantısı profilimizde 🔗 Başarılar!",
+        "Rehbere profilimizdeki bağlantıdan ulaşabilirsiniz 🔗"
+      ]
+    }
+  ]
+}
