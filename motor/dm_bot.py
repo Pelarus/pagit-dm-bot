@@ -40,9 +40,16 @@ def post(path, **p):
             with urllib.request.urlopen(urllib.request.Request(url, data=veri, method='POST'), timeout=30) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            hata = json.loads(e.read() or b'{}').get('error', {})
+            ham = e.read() or b'{}'
+            try:
+                hata = json.loads(ham).get('error', {})
+            except ValueError:
+                hata = {}
             if e.code >= 500 and deneme < 2: time.sleep(2); continue
             raise RuntimeError(f"{hata.get('code')}/{hata.get('error_subcode', '-')} {hata.get('message', e)}")
+        except urllib.error.URLError as e:
+            if deneme < 2: time.sleep(2); continue
+            raise RuntimeError(f"ağ hatası: {e.reason}")
     raise RuntimeError('istek başarısız')
 
 
@@ -51,7 +58,8 @@ def zaman(s):
 
 
 def ayarlar():
-    return json.load(open(AYAR, encoding='utf-8'))
+    with open(AYAR, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def medya_bul(me, kampanyalar):
@@ -66,10 +74,11 @@ def medya_bul(me, kampanyalar):
                 k['medya_id'] = m['id']; k['_yayin'] = m['timestamp']; break
 
 
-def yorumlar(medya_id):
+def yorumlar(medya_id, max_sayfa=50):
     out, url = [], f'{medya_id}/comments'
     p = dict(fields='id,text,timestamp,username,from{id,username},replies{id,text,username,from{id}}', limit=50)
-    while url:
+    for _ in range(max_sayfa):
+        if not url: break
         js = ig_api.get(url, **p); p = {}
         out += js.get('data', [])
         url = js.get('paging', {}).get('next')
@@ -83,9 +92,14 @@ def bizim_cevap(y, me):
     return None
 
 
+def _anahtar_re(anahtarlar):
+    parcalar = [re.escape(normal(a)) for a in anahtarlar if normal(a)]
+    return re.compile(r'(?:^|[^a-z0-9])(?:' + '|'.join(parcalar) + ')') if parcalar else None
+
+
 def eslesir(metin, anahtarlar):
-    n = normal(metin)
-    return any(re.search(r'(^|[^a-z0-9])' + re.escape(normal(a)), n) for a in anahtarlar)
+    rx = anahtarlar if isinstance(anahtarlar, re.Pattern) else _anahtar_re(anahtarlar)
+    return bool(rx and rx.search(normal(metin)))
 
 
 def sec(liste, yorum_id):
@@ -96,12 +110,13 @@ def tara(me, k):
     """Kampanyanın yorumlarını sınıflar. Dönen: (bekleyenler, sayaç)."""
     say = dict(eslesen=0, dm_cevapli=0, yedek_cevapli=0, diger_cevapli=0, bekleyen=0, tekrar=0)
     dm_set, yedek_set = set(k['dm_sonrasi_cevaplar']), set(k['yedek_cevaplar'])
+    anahtar_rx = _anahtar_re(k['anahtar_kelimeler'])
     tum = sorted(yorumlar(k['medya_id']), key=lambda y: y['timestamp'])
     islenen_kisi, bekleyen = set(), []
     for y in tum:
         kisi = (y.get('from') or {}).get('id') or y.get('username')
         if kisi == me['ig_id'] or y.get('username') == me.get('username'): continue
-        if not eslesir(y.get('text'), k['anahtar_kelimeler']): continue
+        if not eslesir(y.get('text'), anahtar_rx): continue
         say['eslesen'] += 1
         c = bizim_cevap(y, me)
         if c:
@@ -198,7 +213,11 @@ def rapor():
 
 
 def arg(ad, vars_=None):
-    return sys.argv[sys.argv.index(ad) + 1] if ad in sys.argv else vars_
+    if ad in sys.argv:
+        i = sys.argv.index(ad) + 1
+        if i < len(sys.argv):
+            return sys.argv[i]
+    return vars_
 
 
 if __name__ == '__main__':

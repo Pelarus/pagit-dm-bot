@@ -23,10 +23,21 @@ REELS_M = ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_inte
 FEED_M = ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'follows', 'profile_visits']
 HESAP_M = ['reach', 'views', 'total_interactions', 'accounts_engaged', 'follows_and_unfollows', 'profile_links_taps']
 
+_TOKEN_CACHE = None
+
+
 def token():
-    t = os.environ.get('IG_TOKEN') or (open(TOKEN_DOSYA, encoding='utf-8').read().strip() if os.path.exists(TOKEN_DOSYA) else '')
+    global _TOKEN_CACHE
+    if _TOKEN_CACHE:
+        return _TOKEN_CACHE
+    t = os.environ.get('IG_TOKEN')
+    if not t and os.path.exists(TOKEN_DOSYA):
+        with open(TOKEN_DOSYA, encoding='utf-8') as f:
+            t = f.read().strip()
     if not t: sys.exit(f'Token yok. {TOKEN_DOSYA} dosyasına token yapıştır.')
+    _TOKEN_CACHE = t
     return t
+
 
 def get(path, **p):
     if path.startswith('http') and '?' in path:   # sayfalama bağlantısı zaten parametreli gelir
@@ -38,9 +49,16 @@ def get(path, **p):
         try:
             with urllib.request.urlopen(url, timeout=30) as r: return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            hata = json.loads(e.read() or b'{}').get('error', {})
+            ham = e.read() or b'{}'
+            try:
+                hata = json.loads(ham).get('error', {})
+            except ValueError:
+                hata = {}
             if e.code >= 500 and deneme < 2: time.sleep(2); continue
             raise RuntimeError(f"{hata.get('code')} {hata.get('message', e)}")
+        except urllib.error.URLError as e:
+            if deneme < 2: time.sleep(2); continue
+            raise RuntimeError(f"ağ hatası: {e.reason}")
     raise RuntimeError('istek başarısız')
 
 def insights(obj_id, metrikler, **ek):
@@ -64,7 +82,10 @@ def hesap():
     alanlar = 'username,followers_count,follows_count,media_count'
     if token().startswith('IG'):
         me = get('me', fields='user_id,' + alanlar); me['ig_id'] = me.get('user_id') or me.get('id'); return me
-    ig_id = os.environ.get('IG_USER_ID') or (open(IG_ID_DOSYA).read().strip() if os.path.exists(IG_ID_DOSYA) else '')
+    ig_id = os.environ.get('IG_USER_ID') or ''
+    if not ig_id and os.path.exists(IG_ID_DOSYA):
+        with open(IG_ID_DOSYA, encoding='utf-8') as f:
+            ig_id = f.read().strip()
     if not ig_id:
         try:   # sayfa üzerinden bağlı hesap
             for s_ in get('me/accounts', fields='instagram_business_account{id,username}').get('data', []):
@@ -77,7 +98,8 @@ def hesap():
         except RuntimeError: pass
     if not ig_id:
         sys.exit('Instagram hesap kimliği bulunamadı. Uygulama panelindeki hesap satırında görünen Instagram ID\'yi motor/.ig_user_id dosyasına yaz.')
-    open(IG_ID_DOSYA, 'w').write(ig_id)
+    with open(IG_ID_DOSYA, 'w', encoding='utf-8') as f:
+        f.write(ig_id)
     me = get(ig_id, fields=alanlar); me['ig_id'] = ig_id; return me
 
 def cek(gun=28):
@@ -134,16 +156,23 @@ def cek(gun=28):
             demo[kirilim] = js.get('data', [{}])[0].get('total_value', {}).get('breakdowns', [{}])[0].get('results')
         except RuntimeError as e:
             demo[kirilim] = f'alınamadı: {e}'
-    json.dump({'hesap': me, 'donem_gun': gun, 'hesap_metrikleri': hesap_m, 'takipci_demografi': demo,
-               'atlanan_metrikler': {'hesap': atl, 'medya': atlananlar}, 'cekim_zamani': dt.datetime.now().isoformat(timespec='minutes')},
-              open(os.path.join(hedef, f'{bugun}_hesap.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    with open(os.path.join(hedef, f'{bugun}_hesap.json'), 'w', encoding='utf-8') as f:
+        json.dump({'hesap': me, 'donem_gun': gun, 'hesap_metrikleri': hesap_m, 'takipci_demografi': demo,
+                   'atlanan_metrikler': {'hesap': atl, 'medya': atlananlar}, 'cekim_zamani': dt.datetime.now().isoformat(timespec='minutes')},
+                  f, ensure_ascii=False, indent=2)
     print(f'Kaydedildi: {csv_yol} ({len(satirlar)} içerik) ve {bugun}_hesap.json')
     if atlananlar or atl: print('Not: bazı metrikler bu içerik/hesap için verilmedi; ayrıntı _hesap.json içinde.')
 
 def yenile():
+    global _TOKEN_CACHE
     if not token().startswith('IG'): print('Bu token (Birleşik giriş / sistem kullanıcısı) süresiz; yenileme gerekmiyor.'); return
     js = get('https://graph.instagram.com/refresh_access_token', grant_type='ig_refresh_token')
-    open(TOKEN_DOSYA, 'w', encoding='utf-8').write(js['access_token'])
+    yeni = js['access_token']
+    tmp = f'{TOKEN_DOSYA}.tmp.{os.getpid()}'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(yeni)
+    os.replace(tmp, TOKEN_DOSYA)
+    _TOKEN_CACHE = yeni
     print(f"Token yenilendi, {int(js.get('expires_in', 0)) // 86400} gün geçerli.")
 
 if __name__ == '__main__':
